@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,6 +22,7 @@
 <main>
 
     <section class="dashboard">
+
         <div class="card blue">
             <h3>Total Students</h3>
             <h2>{{ total }}</h2>
@@ -40,28 +42,36 @@
             <h3>Average Marks</h3>
             <h2>{{ average }}</h2>
         </div>
+
     </section>
 
     <section class="panel">
+
         <h2 id="form-title">Add Student</h2>
 
-        <form action="/save" method="POST" id="student-form">
+        <form action="/save" method="POST"
+              id="student-form" autocomplete="off">
 
             <input type="hidden" name="id" id="student-id">
 
             <div class="form-grid">
 
-                <input type="text" placeholder="Student Name" autocomplete="off"> required>
+                <input type="text" name="name" id="name"
+                       placeholder="Student Name"
+                       autocomplete="off" required>
 
                 <input type="text" name="roll" id="roll"
-                       placeholder="Roll Number" autocomplete="off"required>
+                       placeholder="Roll Number"
+                       autocomplete="off" required>
 
                 <input type="text" name="course" id="course"
-                       placeholder="Course" autocomplete="off" required>
+                       placeholder="Course"
+                       autocomplete="off" required>
 
                 <input type="number" name="marks" id="marks"
                        placeholder="Marks (0-100)"
-                       min="0" max="100" step="0.01" required>
+                       min="0" max="100" step="0.01"
+                       autocomplete="off" required>
 
             </div>
 
@@ -75,6 +85,7 @@
             </button>
 
         </form>
+
     </section>
 
     <section class="panel">
@@ -83,10 +94,13 @@
 
         <input type="search" id="search"
                placeholder="Search by name, roll or course..."
+               autocomplete="off"
                oninput="searchStudents()">
 
         <div class="table-wrapper">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -102,7 +116,9 @@
                 <tbody id="student-table">
 
                 {% for student in students %}
+
                     <tr>
+
                         <td>{{ student.id }}</td>
                         <td>{{ student.name }}</td>
                         <td>{{ student.roll }}</td>
@@ -111,6 +127,7 @@
                         <td>{{ student.grade }}</td>
 
                         <td>
+
                             <button class="edit"
                                     data-student='{{ dict(student)|tojson }}'
                                     onclick="editStudent(this)">
@@ -122,177 +139,30 @@
                                   class="inline"
                                   onsubmit="return confirm('Delete this student?')">
 
-                                <button class="delete">
+                                <button type="submit" class="delete">
                                     Delete
                                 </button>
 
                             </form>
+
                         </td>
+
                     </tr>
 
                 {% else %}
+
                     <tr>
                         <td colspan="7">No student records yet.</td>
                     </tr>
+
                 {% endfor %}
 
                 </tbody>
+
             </table>
-        </div>
-    </section>
 
-</main>
-
-<footer>
-    Developed by Srijani Pal |
-    Smart Student Management System
-</footer>
-
-<script src="{{ url_for('static', filename='script.js') }}">
-</script>
-
-</body>
-</html><!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Smart Student Management System</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-</head>
-
-<body>
-
-<header>
-    <h1>Smart Student Management System</h1>
-    <p>Manage student records efficiently</p>
-</header>
-
-<main>
-
-    <section class="dashboard">
-        <div class="card blue">
-            <h3>Total Students</h3>
-            <h2>{{ total }}</h2>
         </div>
 
-        <div class="card green">
-            <h3>Passed Students</h3>
-            <h2>{{ passed }}</h2>
-        </div>
-
-        <div class="card red">
-            <h3>Failed Students</h3>
-            <h2>{{ failed }}</h2>
-        </div>
-
-        <div class="card purple">
-            <h3>Average Marks</h3>
-            <h2>{{ average }}</h2>
-        </div>
-    </section>
-
-    <section class="panel">
-        <h2 id="form-title">Add Student</h2>
-
-        <form action="/save" method="POST" id="student-form">
-
-            <input type="hidden" name="id" id="student-id">
-
-            <div class="form-grid">
-
-                <input type="text" placeholder="Student Name" autocomplete="off" required>
-
-                <input type="text" name="roll" id="roll"
-                       placeholder="Roll Number" autocomplete="off"required>
-
-                <input type="text" name="course" id="course"
-                       placeholder="Course" autocomplete="off" required>
-
-                <input type="number" name="marks" id="marks"
-                       placeholder="Marks (0-100)"
-                       min="0" max="100" step="0.01" required>
-
-            </div>
-
-            <button type="submit" id="save-button">
-                Add Student
-            </button>
-
-            <button type="button" class="cancel"
-                    onclick="resetForm()">
-                Clear
-            </button>
-
-        </form>
-    </section>
-
-    <section class="panel">
-
-        <h2>Student Records</h2>
-
-        <input type="search" id="search"
-               placeholder="Search by name, roll or course..."
-               oninput="searchStudents()">
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Roll</th>
-                        <th>Course</th>
-                        <th>Marks</th>
-                        <th>Grade</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody id="student-table">
-
-                {% for student in students %}
-                    <tr>
-                        <td>{{ student.id }}</td>
-                        <td>{{ student.name }}</td>
-                        <td>{{ student.roll }}</td>
-                        <td>{{ student.course }}</td>
-                        <td>{{ student.marks }}</td>
-                        <td>{{ student.grade }}</td>
-
-                        <td>
-                            <button class="edit"
-                                    data-student='{{ dict(student)|tojson }}'
-                                    onclick="editStudent(this)">
-                                Edit
-                            </button>
-
-                            <form action="/delete/{{ student.id }}"
-                                  method="POST"
-                                  class="inline"
-                                  onsubmit="return confirm('Delete this student?')">
-
-                                <button class="delete">
-                                    Delete
-                                </button>
-
-                            </form>
-                        </td>
-                    </tr>
-
-                {% else %}
-                    <tr>
-                        <td colspan="7">No student records yet.</td>
-                    </tr>
-                {% endfor %}
-
-                </tbody>
-            </table>
-        </div>
     </section>
 
 </main>

@@ -1,3 +1,4 @@
+
 from flask import Flask, render_template, request, redirect, url_for
 import sqlite3
 from pathlib import Path
@@ -50,6 +51,7 @@ def home():
     total = len(students)
     passed = sum(s["marks"] >= 40 for s in students)
     failed = total - passed
+
     average = round(
         sum(s["marks"] for s in students) / total, 2
     ) if total else 0
@@ -66,35 +68,54 @@ def home():
 
 @app.route("/save", methods=["POST"])
 def save_student():
-    name = request.form["name"].strip()
-    roll = request.form["roll"].strip()
-    course = request.form["course"].strip()
-    student_id = request.form.get("id", "")
+
+    name = request.form.get("name", "").strip()
+    roll = request.form.get("roll", "").strip()
+    course = request.form.get("course", "").strip()
+    student_id = request.form.get("id", "").strip()
+    marks_input = request.form.get("marks", "").strip()
+
+    if not name:
+        return "Student Name is missing. Check index.html.", 400
+
+    if not roll:
+        return "Roll Number is missing.", 400
+
+    if not course:
+        return "Course is missing.", 400
 
     try:
-        marks = float(request.form["marks"])
+        marks = float(marks_input)
     except ValueError:
-        return "Invalid marks", 400
+        return "Please enter valid marks.", 400
 
-    if not name or not roll or not course or not 0 <= marks <= 100:
-        return "Invalid student details", 400
+    if not 0 <= marks <= 100:
+        return "Marks must be between 0 and 100.", 400
 
     grade = calculate_grade(marks)
 
     try:
         with connect_db() as conn:
+
             if student_id:
                 conn.execute("""
                     UPDATE students
                     SET name=?, roll=?, course=?, marks=?, grade=?
                     WHERE id=?
-                """, (name, roll, course, marks, grade, student_id))
+                """, (
+                    name, roll, course,
+                    marks, grade, student_id
+                ))
+
             else:
                 conn.execute("""
                     INSERT INTO students
                     (name, roll, course, marks, grade)
                     VALUES (?, ?, ?, ?, ?)
-                """, (name, roll, course, marks, grade))
+                """, (
+                    name, roll, course, marks, grade
+                ))
+
     except sqlite3.IntegrityError:
         return "Roll number already exists. Go back and try again.", 400
 
@@ -103,6 +124,7 @@ def save_student():
 
 @app.route("/delete/<int:student_id>", methods=["POST"])
 def delete_student(student_id):
+
     with connect_db() as conn:
         conn.execute(
             "DELETE FROM students WHERE id=?",
